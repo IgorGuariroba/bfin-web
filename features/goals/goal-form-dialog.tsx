@@ -59,7 +59,7 @@ export function GoalFormDialog({ contaId, existing, trigger }: GoalFormDialogPro
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={(props) => <span {...props}>{trigger}</span>} />
+      <DialogTrigger nativeButton={false} render={(props) => <span {...props}>{trigger}</span>} />
       <DialogContent className="max-w-md">
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <DialogHeader>

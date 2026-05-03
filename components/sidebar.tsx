@@ -31,8 +31,8 @@ export function Sidebar() {
             className={cn(
               "block rounded-md px-3 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-                : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
             )}
           >
             {item.label}
@@ -49,7 +49,7 @@ export function Sidebar() {
         aria-label={open ? "Fechar navegação" : "Abrir navegação"}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="fixed top-3 left-3 z-40 inline-flex h-9 w-9 items-center justify-center rounded-md border bg-white text-zinc-700 shadow-sm md:hidden dark:bg-black dark:text-zinc-200 dark:border-zinc-700"
+        className="fixed top-3 left-3 z-40 inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-canvas text-foreground shadow-sm md:hidden"
       >
         <span aria-hidden="true">{open ? "✕" : "☰"}</span>
       </button>
@@ -64,11 +64,13 @@ export function Sidebar() {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 w-64 border-r bg-white dark:bg-black flex flex-col transform transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-30 w-64 border-r border-sidebar-border bg-sidebar flex flex-col transform transition-transform md:static md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="px-6 py-4 font-semibold text-lg">bfin</div>
+        <div className="px-6 py-4 font-semibold text-lg text-sidebar-foreground">
+          bfin
+        </div>
         {navList}
       </aside>
     </>
