@@ -1,17 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-test("redirects unauthenticated users to login", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/.*auth\/login.*/);
+test("unauthenticated root redirects to auth0 tenant", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/auth0\.com\/authorize/);
 });
 
-test("login page is accessible", async ({ page }) => {
-  const response = await page.goto("/auth/login");
-  expect(response?.status()).toBe(200);
+test("login route issues redirect to auth0 authorize", async ({ request }) => {
+  const response = await request.get("/auth/login", { maxRedirects: 0 });
+  expect([302, 307]).toContain(response.status());
+  expect(response.headers()["location"] ?? "").toMatch(/auth0\.com\/authorize/);
 });
 
-test("health check returns ok", async ({ page }) => {
-  // Next.js standalone health is implicitly the homepage responding
-  const response = await page.goto("/");
-  expect(response?.status()).toBeLessThan(500);
+test("health check returns non-server-error", async ({ page }) => {
+  const response = await page.goto("/", { waitUntil: "domcontentloaded" });
+  expect(response?.status() ?? 500).toBeLessThan(500);
 });

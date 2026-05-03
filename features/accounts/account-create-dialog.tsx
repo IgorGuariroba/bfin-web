@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import type { z } from "zod";
 import { useCreateAccount } from "./api";
 import {
   CreateAccountInput,
@@ -24,10 +25,12 @@ import {
 } from "./schemas";
 import { describeError } from "@/lib/errors";
 
+type CreateAccountFormInput = z.input<typeof createAccountSchema>;
+
 export function AccountCreateDialog() {
   const [open, setOpen] = useState(false);
   const create = useCreateAccount();
-  const form = useForm<CreateAccountInput>({
+  const form = useForm<CreateAccountFormInput, unknown, CreateAccountInput>({
     resolver: zodResolver(createAccountSchema),
     defaultValues: { nome: "", saldo_inicial: undefined },
   });
