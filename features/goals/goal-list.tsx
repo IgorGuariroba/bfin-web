@@ -32,7 +32,7 @@ export function GoalList() {
     <Card>
       <CardHeader className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <CardTitle>Meta de reserva</CardTitle>
+          <CardTitle className="text-base md:text-xl font-heading tracking-tight">Meta de reserva</CardTitle>
           <CardDescription>
             Porcentagem reservada do saldo para o cálculo do limite diário.
           </CardDescription>

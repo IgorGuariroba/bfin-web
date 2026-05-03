@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useCategories } from "./api";
 import { CategoryCreateDialog } from "./category-create-dialog";
@@ -48,9 +49,14 @@ function useMe() {
   });
 }
 
+import { CategoryCard } from "./category-card";
+import { ChevronDown, Filter } from "lucide-react";
+import { cn } from "@/lib/utils";
+
 export function CategoryList() {
   const [tipo, setTipo] = useState<string>("");
   const [busca, setBusca] = useState<string>("");
+  const [showFilters, setShowFilters] = useState(false);
   const query = useMemo(() => ({ tipo: tipo || undefined, busca: busca || undefined }), [tipo, busca]);
   const { data, isLoading, isError, error } = useCategories(query);
   const { data: me } = useMe();
@@ -59,11 +65,11 @@ export function CategoryList() {
   const isAdmin = me?.isAdmin ?? false;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4 flex-wrap">
+    <div className="space-y-6 pb-20 md:pb-0">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Categorias</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-heading tracking-tight">Categorias</h1>
+          <p className="hidden sm:block text-sm text-muted-foreground">
             Categorias globais usadas por transações e dívidas.
           </p>
         </div>
@@ -71,11 +77,22 @@ export function CategoryList() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Filtros</CardTitle>
-          <CardDescription>Busque por nome ou filtre por tipo.</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 py-4">
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-base font-medium">Filtros</CardTitle>
+          </div>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setShowFilters(!showFilters)}
+            className="md:hidden"
+          >
+            {showFilters ? "Recolher" : "Expandir"}
+            <ChevronDown className={cn("ml-2 h-4 w-4 transition-transform", showFilters && "rotate-180")} />
+          </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className={cn("hidden md:block", showFilters && "block")}>
           <div className="grid gap-3 sm:grid-cols-3">
             <Input
               placeholder="Buscar por nome"
@@ -99,8 +116,8 @@ export function CategoryList() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card className="overflow-hidden">
+        <CardHeader className="hidden md:flex">
           <CardTitle>Lista</CardTitle>
           <CardDescription>
             {!isAdmin
@@ -108,46 +125,58 @@ export function CategoryList() {
               : "Você é administrador e pode gerenciar categorias."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0 md:p-6">
           {isLoading ? (
-            <div className="space-y-2">
+            <div className="p-6 space-y-2">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-9 w-full" />
+                <Skeleton key={i} className="h-10 w-full" />
               ))}
             </div>
           ) : isError ? (
-            <p className="text-sm text-destructive">{describeError(error)}</p>
+            <p className="p-6 text-sm text-destructive">{describeError(error)}</p>
           ) : categories.length === 0 ? (
-            <EmptyState
-              title="Nenhuma categoria encontrada"
-              description="Ajuste os filtros ou crie uma nova categoria."
-              action={isAdmin ? <CategoryCreateDialog /> : undefined}
-            />
+            <div className="p-6">
+              <EmptyState
+                title="Nenhuma categoria encontrada"
+                description="Ajuste os filtros ou crie uma nova categoria."
+                action={isAdmin ? <CategoryCreateDialog /> : undefined}
+              />
+            </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Criada em</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="md:hidden divide-y divide-hairline-soft">
                 {categories.map((category) => (
-                  <TableRow key={category.id}>
-                    <TableCell className="font-medium">{category.nome}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={category.tipo === "receita" ? "success" : "secondary"}
-                      >
-                        {category.tipo}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{formatDate(category.createdAt)}</TableCell>
-                  </TableRow>
+                  <CategoryCard key={category.id} category={category} />
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Criada em</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {categories.map((category) => (
+                      <TableRow key={category.id}>
+                        <TableCell className="font-medium">{category.nome}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={category.tipo === "receita" ? "success" : "secondary"}
+                          >
+                            {category.tipo}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{formatDate(category.createdAt)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

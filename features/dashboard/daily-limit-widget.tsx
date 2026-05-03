@@ -58,10 +58,12 @@ export function DailyLimitWidget() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Limite diário</CardTitle>
+      <CardHeader className="py-4">
+        <CardTitle className="text-base md:text-xl font-heading tracking-tight">
+          Limite diário
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-2 p-4 md:p-6">
         <div className="text-3xl font-bold">
           {formatCurrency(data.limite_diario)}
         </div>

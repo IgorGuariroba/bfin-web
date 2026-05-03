@@ -86,10 +86,12 @@ export function CategorySummary() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Despesas por categoria — {mes}</CardTitle>
+      <CardHeader className="py-4">
+        <CardTitle className="text-base md:text-xl font-heading tracking-tight">
+          Despesas por categoria — {mes}
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4 md:p-6">
         {items.map((item) => {
           const pct = total > 0 ? (item.total / total) * 100 : 0;
           return (

@@ -82,28 +82,43 @@ export function ProjectionChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Projeção mensal — {mes}</CardTitle>
+        <CardTitle className="text-base md:text-xl font-heading tracking-tight">
+          Projeção mensal — {mes}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-72 w-full">
+      <CardContent className="p-2 md:p-6">
+        <div className="h-64 md:h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorSaldo" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
                   <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="data" tick={{ fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--hairline))" />
+              <XAxis 
+                dataKey="data" 
+                tick={{ fontSize: 10 }} 
+                axisLine={false}
+                tickLine={false}
+                minTickGap={20}
+              />
               <YAxis
                 tickFormatter={(v: number) =>
                   `R$ ${(v / 1000).toFixed(0)}k`
                 }
-                tick={{ fontSize: 12 }}
-                width={60}
+                tick={{ fontSize: 10 }}
+                width={50}
+                axisLine={false}
+                tickLine={false}
               />
               <Tooltip
+                contentStyle={{ 
+                  borderRadius: '8px', 
+                  border: '1px solid hsl(var(--border))',
+                  fontSize: '12px'
+                }}
                 formatter={(value: unknown) => formatCurrency(Number(value))}
                 labelFormatter={(label: unknown) => `Dia ${String(label)}`}
               />
@@ -111,6 +126,7 @@ export function ProjectionChart() {
                 type="monotone"
                 dataKey="saldo"
                 stroke="hsl(var(--primary))"
+                strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#colorSaldo)"
                 name="Saldo projetado"

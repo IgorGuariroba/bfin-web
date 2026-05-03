@@ -11,16 +11,16 @@ export function EmptyState({ title, description, action, className, ...props }: 
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-10 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-hairline p-8 sm:p-12 text-center bg-surface-soft/30",
         className
       )}
       {...props}
     >
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="title-sm">{title}</h3>
       {description ? (
-        <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-md text-sm text-muted">{description}</p>
       ) : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }

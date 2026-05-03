@@ -69,19 +69,19 @@ export function AccountSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-4">
       <div className="text-right hidden sm:block">
-        <div className="text-sm font-medium text-foreground">
+        <div className="text-[14px] font-medium text-ink leading-tight">
           {me?.nome ?? me?.email ?? "Usuário"}
         </div>
-        <div className="text-xs text-muted-foreground">
+        <div className="text-[12px] text-muted leading-tight">
           {activeAccount?.nome ?? "Selecione uma conta"}
         </div>
       </div>
       <select
         value={activeAccountId ?? ""}
         onChange={(e) => handleChange(e.target.value)}
-        className="h-8 rounded-md border border-border bg-background px-2 text-sm"
+        className="h-10 rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all"
         aria-label="Conta ativa"
       >
         <option value="" disabled>

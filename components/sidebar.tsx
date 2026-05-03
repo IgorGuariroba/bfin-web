@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,12 +13,16 @@ const nav = [
   { href: "/contas", label: "Contas" },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function Sidebar({ open, onOpenChange }: SidebarProps) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
 
   const navList = (
-    <nav aria-label="Navegação principal" className="flex-1 px-4 space-y-1">
+    <nav aria-label="Navegação principal" className="flex-1 px-4 space-y-2">
       {nav.map((item) => {
         const isActive = pathname === item.href;
         return (
@@ -27,12 +30,12 @@ export function Sidebar() {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            onClick={() => setOpen(false)}
+            onClick={() => onOpenChange?.(false)}
             className={cn(
-              "block rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              "block rounded-md px-3 py-2 text-[14px] font-medium transition-colors",
               isActive
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                : "text-on-dark-soft hover:bg-sidebar-accent hover:text-on-dark"
             )}
           >
             {item.label}
@@ -44,31 +47,21 @@ export function Sidebar() {
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={open ? "Fechar navegação" : "Abrir navegação"}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="fixed top-3 left-3 z-40 inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-canvas text-foreground shadow-sm md:hidden"
-      >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span>
-      </button>
-
       {open ? (
         <div
           className="fixed inset-0 z-30 bg-black/40 md:hidden"
           aria-hidden="true"
-          onClick={() => setOpen(false)}
+          onClick={() => onOpenChange?.(false)}
         />
       ) : null}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 w-64 border-r border-sidebar-border bg-sidebar flex flex-col transform transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-64 border-r border-sidebar-border bg-sidebar flex flex-col transform transition-transform md:static md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="px-6 py-4 font-semibold text-lg text-sidebar-foreground">
+        <div className="px-6 py-8 font-heading text-2xl text-sidebar-foreground tracking-tight">
           bfin
         </div>
         {navList}

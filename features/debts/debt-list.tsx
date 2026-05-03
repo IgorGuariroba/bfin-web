@@ -21,6 +21,7 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { cn } from "@/lib/utils";
 import { useDebts } from "./api";
 import { DebtCreateDialog } from "./debt-create-dialog";
 import { DebtDeleteDialog } from "./debt-delete-dialog";
@@ -31,10 +32,14 @@ import { formatCurrency, formatDate } from "@/lib/format";
 
 const PAGE_SIZE = 20;
 
+import { DebtCard } from "./debt-card";
+import { ChevronDown, Filter } from "lucide-react";
+
 export function DebtList() {
   const activeAccountId = useAccountStore((s) => s.activeAccountId);
   const [status, setStatus] = useState<"" | "pendente" | "quitada">("");
   const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
   const query = useMemo(() => {
     if (!activeAccountId) return null;
@@ -51,11 +56,11 @@ export function DebtList() {
   const pagination = data?.pagination;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-semibold">Dívidas</h1>
-          <p className="text-sm text-muted-foreground">
+    <div className="space-y-6 pb-20 md:pb-0">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col">
+          <h1 className="text-2xl md:display-sm font-heading tracking-tight">Dívidas</h1>
+          <p className="hidden sm:block text-sm text-muted-foreground">
             Cadastre dívidas parceladas e registre pagamentos.
           </p>
         </div>
@@ -70,11 +75,22 @@ export function DebtList() {
       ) : (
         <>
           <Card>
-            <CardHeader>
-              <CardTitle>Filtros</CardTitle>
-              <CardDescription>Filtre por status (pendente ou quitada).</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 py-4">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-base font-medium">Filtros</CardTitle>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowFilters(!showFilters)}
+                className="md:hidden"
+              >
+                {showFilters ? "Recolher" : "Expandir"}
+                <ChevronDown className={cn("ml-2 h-4 w-4 transition-transform", showFilters && "rotate-180")} />
+              </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className={cn("hidden md:block", showFilters && "block")}>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Select
                   value={status}
@@ -92,80 +108,92 @@ export function DebtList() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card className="overflow-hidden">
+            <CardHeader className="hidden md:flex">
               <CardTitle>Lista</CardTitle>
               <CardDescription>
                 {pagination ? `${pagination.total} dívidas` : "Carregando..."}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0 md:p-6">
               {isLoading ? (
-                <div className="space-y-2">
+                <div className="p-6 space-y-4">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-10 w-full" />
+                    <Skeleton key={i} className="h-12 w-full" />
                   ))}
                 </div>
               ) : isError ? (
-                <p className="text-sm text-destructive">{describeError(error)}</p>
+                <p className="p-6 text-sm text-destructive">{describeError(error)}</p>
               ) : debts.length === 0 ? (
-                <EmptyState
-                  title="Sem dívidas"
-                  description="Cadastre uma dívida parcelada para começar."
-                  action={activeAccountId ? <DebtCreateDialog contaId={activeAccountId} /> : undefined}
-                />
+                <div className="p-6">
+                  <EmptyState
+                    title="Sem dívidas"
+                    description="Cadastre uma dívida parcelada para começar."
+                    action={activeAccountId ? <DebtCreateDialog contaId={activeAccountId} /> : undefined}
+                  />
+                </div>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Descrição</TableHead>
-                      <TableHead>Categoria</TableHead>
-                      <TableHead>Início</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead>Parcelas</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {debts.map((debt) => {
-                      const quitada = debt.parcelas_pendentes === 0;
-                      return (
-                        <TableRow key={debt.id}>
-                          <TableCell className="font-medium">{debt.descricao}</TableCell>
-                          <TableCell>{debt.categoria.nome}</TableCell>
-                          <TableCell>{formatDate(debt.data_inicio)}</TableCell>
-                          <TableCell className="text-right">
-                            {formatCurrency(debt.valor_total)}
-                          </TableCell>
-                          <TableCell>
-                            {debt.parcelas_pagas}/{debt.total_parcelas_count}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={quitada ? "success" : "warning"}>
-                              {quitada ? "quitada" : "pendente"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-1">
-                              <DebtPayInstallmentDialog
-                                dividaId={debt.id}
-                                descricao={debt.descricao}
-                                disabled={quitada}
-                              />
-                              <DebtDeleteDialog dividaId={debt.id} descricao={debt.descricao} />
-                            </div>
-                          </TableCell>
+                <>
+                  <div className="md:hidden divide-y divide-hairline-soft">
+                    {debts.map((debt) => (
+                      <DebtCard key={debt.id} debt={debt} />
+                    ))}
+                  </div>
+
+                  <div className="hidden md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Descrição</TableHead>
+                          <TableHead>Categoria</TableHead>
+                          <TableHead>Início</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                          <TableHead>Parcelas</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Ações</TableHead>
                         </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {debts.map((debt) => {
+                          const quitada = debt.parcelas_pendentes === 0;
+                          return (
+                            <TableRow key={debt.id}>
+                              <TableCell className="font-medium">{debt.descricao}</TableCell>
+                              <TableCell>{debt.categoria.nome}</TableCell>
+                              <TableCell>{formatDate(debt.data_inicio)}</TableCell>
+                              <TableCell className="text-right">
+                                {formatCurrency(debt.valor_total)}
+                              </TableCell>
+                              <TableCell>
+                                {debt.parcelas_pagas}/{debt.total_parcelas_count}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant={quitada ? "success" : "warning"}>
+                                  {quitada ? "quitada" : "pendente"}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex justify-end gap-1">
+                                  <DebtPayInstallmentDialog
+                                    dividaId={debt.id}
+                                    descricao={debt.descricao}
+                                    disabled={quitada}
+                                  />
+                                  <DebtDeleteDialog dividaId={debt.id} descricao={debt.descricao} />
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </>
               )}
 
               {pagination && pagination.totalPages > 1 ? (
-                <div className="flex items-center justify-between mt-4">
-                  <span className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between p-4 md:p-0 md:mt-4">
+                  <span className="text-xs md:text-sm text-muted-foreground">
                     Página {pagination.page} de {pagination.totalPages}
                   </span>
                   <div className="flex gap-2">
