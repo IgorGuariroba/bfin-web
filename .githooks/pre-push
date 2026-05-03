@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Bloqueia push direto para main. Use PR.
+# Bypass emergencial: ALLOW_PUSH_MAIN=1 git push
+
+protected="main"
+remote="$1"
+
+if [ "${ALLOW_PUSH_MAIN:-0}" = "1" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  branch="${remote_ref#refs/heads/}"
+  if [ "$branch" = "$protected" ]; then
+    echo "✗ Push direto para '$protected' bloqueado (remote: $remote)."
+    echo "  Abra um PR. Para forçar: ALLOW_PUSH_MAIN=1 git push"
+    exit 1
+  fi
+done
+
+exit 0
