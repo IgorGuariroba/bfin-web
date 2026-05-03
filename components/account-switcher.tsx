@@ -1,26 +1,26 @@
 "use client";
 
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api-client";
 import { useAccountStore } from "@/lib/store";
-
-interface Account {
-  id: string;
-  nome: string;
-}
+import { paginatedAccountsSchema } from "@/features/accounts/schemas";
+import { toApiError } from "@/lib/errors";
 
 interface Me {
-  nome?: string;
-  email?: string;
+  id: string;
+  nome: string;
+  email: string;
+  isAdmin: boolean;
 }
 
 function useAccounts() {
-  return useQuery<Account[]>({
+  return useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
-      const { data, error } = await apiGet("/accounts");
-      if (error) throw error;
-      return (data ?? []) as Account[];
+      const { data, error, response } = await apiGet("/contas");
+      if (error) throw toApiError(error, response?.status);
+      return paginatedAccountsSchema.parse(data);
     },
   });
 }
@@ -29,26 +29,31 @@ function useMe() {
   return useQuery<Me>({
     queryKey: ["me"],
     queryFn: async () => {
-      const { data, error } = await apiGet("/me");
-      if (error) throw error;
-      return (data ?? {}) as Me;
+      const { data, error, response } = await apiGet("/me");
+      if (error) throw toApiError(error, response?.status);
+      return data as Me;
     },
   });
 }
 
 export function AccountSwitcher() {
-  const { data: accounts, isLoading: loadingAccounts } = useAccounts();
+  const { data, isLoading: loadingAccounts } = useAccounts();
   const { data: me } = useMe();
   const activeAccountId = useAccountStore((s) => s.activeAccountId);
   const setActiveAccountId = useAccountStore((s) => s.setActiveAccountId);
   const queryClient = useQueryClient();
 
-  const activeAccount = accounts?.find((a) => a.id === activeAccountId);
+  const accounts = data?.data ?? [];
+  const activeAccount = accounts.find((a) => a.id === activeAccountId);
+
+  useEffect(() => {
+    if (!activeAccountId && accounts.length > 0) {
+      setActiveAccountId(accounts[0].id);
+    }
+  }, [accounts, activeAccountId, setActiveAccountId]);
 
   const handleChange = (id: string) => {
     setActiveAccountId(id);
-    queryClient.invalidateQueries({ queryKey: ["accounts"] });
-    queryClient.invalidateQueries({ queryKey: ["me"] });
     queryClient.invalidateQueries({ queryKey: ["transactions"] });
     queryClient.invalidateQueries({ queryKey: ["debts"] });
     queryClient.invalidateQueries({ queryKey: ["goals"] });
@@ -82,7 +87,7 @@ export function AccountSwitcher() {
         <option value="" disabled>
           Conta
         </option>
-        {accounts?.map((account) => (
+        {accounts.map((account) => (
           <option key={account.id} value={account.id}>
             {account.nome}
           </option>
