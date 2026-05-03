@@ -5,24 +5,36 @@ export const apiClient = createClient<paths>({
   baseUrl: "/api/bfin",
 });
 
-// Helpers genéricos que funcionam antes e depois de `paths` serem gerados.
-// A inferência de tipos é feita pelo openapi-fetch quando `paths` é preenchido.
+type ApiResult<T = unknown> = {
+  data?: T;
+  error?: unknown;
+  response: Response;
+};
+
+const rawClient = apiClient as unknown as {
+  GET: (path: string, init?: unknown) => Promise<ApiResult>;
+  POST: (path: string, init?: unknown) => Promise<ApiResult>;
+  PUT: (path: string, init?: unknown) => Promise<ApiResult>;
+  PATCH: (path: string, init?: unknown) => Promise<ApiResult>;
+  DELETE: (path: string, init?: unknown) => Promise<ApiResult>;
+};
+
 export function apiGet(path: string) {
-  return apiClient.GET(path as keyof paths);
+  return rawClient.GET(path);
 }
 
 export function apiPost(path: string, body?: unknown) {
-  return apiClient.POST(path as keyof paths, { body } as never);
+  return rawClient.POST(path, { body });
 }
 
 export function apiPut(path: string, body?: unknown) {
-  return apiClient.PUT(path as keyof paths, { body } as never);
+  return rawClient.PUT(path, { body });
 }
 
 export function apiPatch(path: string, body?: unknown) {
-  return apiClient.PATCH(path as keyof paths, { body } as never);
+  return rawClient.PATCH(path, { body });
 }
 
 export function apiDelete(path: string) {
-  return apiClient.DELETE(path as keyof paths);
+  return rawClient.DELETE(path);
 }

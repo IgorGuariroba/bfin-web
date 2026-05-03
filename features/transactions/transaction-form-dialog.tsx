@@ -94,7 +94,7 @@ export function TransactionFormDialog({
   const tipo = form.watch("tipo");
   const recorrente = form.watch("recorrente");
   const { data: categoriesData, isLoading: loadingCategories } = useCategories({ tipo });
-  const categories = categoriesData?.data ?? [];
+  const categories = useMemo(() => categoriesData?.data ?? [], [categoriesData]);
 
   const currentCategoriaId = form.watch("categoriaId");
   useEffect(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api-client";
 import { useAccountStore } from "@/lib/store";
@@ -43,7 +43,7 @@ export function AccountSwitcher() {
   const setActiveAccountId = useAccountStore((s) => s.setActiveAccountId);
   const queryClient = useQueryClient();
 
-  const accounts = data?.data ?? [];
+  const accounts = useMemo(() => data?.data ?? [], [data]);
   const activeAccount = accounts.find((a) => a.id === activeAccountId);
 
   useEffect(() => {
